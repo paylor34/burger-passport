@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Burger Passport</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1B3A5C;
+      --navy-dark: #122840;
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-bg: #FDF6E3;
+      --white: #FFFFFF;
+      --gray-bg: #F0F2F5;
+      --gray-light: #F8F8F8;
+      --gray-border: #E5E5E5;
+      --gray-text: #888;
+      --text: #1A1A1A;
+      --text-light: #555;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #D0D5DC;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--gray-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      background: var(--navy);
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .logo-img {
+      height: 36px;
+      width: auto;
+      display: none;
+    }
+
+    .logo-fallback {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .logo-burger { font-size: 28px; }
+
+    .logo-text {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--gold);
+      font-style: italic;
+      letter-spacing: 0.5px;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .logo-tagline {
+      font-size: 10px;
+      color: var(--gold-light);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ===== VIEWS ===== */
+    .view { display: none; flex: 1; overflow-y: auto; padding-bottom: 72px; }
+    .view.active { display: block; }
+
+    /* ===== FEED ===== */
+    .feed-container { padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+
+    .feed-section-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray-text);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 2px;
+    }
+
+    /* ===== CARD ===== */
+    .burger-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 2px solid;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .username { font-weight: 700; font-size: 14px; color: var(--text); }
+    .user-meta { font-size: 12px; color: var(--gray-text); margin-top: 1px; }
+    .card-time { font-size: 11px; color: var(--gray-text); white-space: nowrap; }
+
+    .card-photo {
+      width: 100%;
+      height: 235px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    .card-photo-emoji {
+      font-size: 88px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .photo-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-style { background: var(--navy); color: var(--gold); }
+    .badge-dining { background: rgba(0,0,0,0.55); color: white; }
+
+    .card-body { padding: 12px 14px 6px; }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .rating-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .stars-container { display: flex; gap: 2px; }
+
+    .star-wrap {
+      position: relative;
+      display: inline-block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .star-empty { color: #DDD; }
+
+    .star-fill {
+      position: absolute;
+      top: 0; left: 0;
+      overflow: hidden;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .location-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--gray-text);
+      margin-bottom: 8px;
+    }
+
+    .description {
+      font-size: 14px;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-friend {
+      background: #EBF2FA;
+      color: var(--navy);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      border-top: 1px solid var(--gray-border);
+      margin: 0 -14px;
+      padding: 0 14px;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 0;
+      border: none;
+      background: none;
+      color: var(--gray-text);
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+
+    .action-btn:hover { background: var(--gray-light); }
+    .action-btn.liked { color: #E53935; }
+
+    /* ===== ADD FORM ===== */
+    .add-form-container { padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Photo upload */
+    .photo-upload-area {
+      width: 100%;
+      height: 200px;
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      background: var(--gold-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .photo-upload-area:hover { background: #FAF0D7; }
+    .photo-upload-area.has-photo .upload-prompt { display: none; }
+
+    .upload-prompt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .upload-icon { font-size: 44px; }
+    .upload-text { font-size: 14px; color: var(--gray-text); font-weight: 500; }
+    .upload-sub { font-size: 12px; color: #bbb; }
+
+    #photo-input { display: none; }
+
+    #photo-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    /* Rating */
+    .rating-input-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .rating-big-num {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--navy);
+      min-width: 70px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .rating-right { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+    .form-stars { display: flex; gap: 3px; }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      cursor: pointer;
+      border: 3px solid var(--gold);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-text);
+    }
+
+    /* Style selector */
+    .style-selector { display: flex; gap: 8px; }
+
+    .style-option {
+      flex: 1;
+      border: 2px solid var(--gray-border);
+      border-radius: 12px;
+      padding: 12px 6px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .style-option:hover { border-color: var(--gold); }
+
+    .style-option.selected {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: var(--gold);
+    }
+
+    .style-icon { font-size: 26px; }
+    .style-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Dining toggle */
+    .dining-toggle {
+      display: flex;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .dining-option {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+      transition: all 0.15s;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .dining-option.selected { background: var(--navy); color: var(--gold); }
+
+    /* Inputs */
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: white;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .text-input:focus { border-color: var(--navy); }
+
+    textarea.text-input {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    /* Friend tags */
+    .friends-suggestion {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .friend-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--gray-border);
+      background: white;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+
+    .friend-chip:hover { border-color: var(--gold); }
+
+    .friend-chip.selected {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: var(--gold);
+    }
+
+    .friend-avatar-sm {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--navy);
+      color: var(--gold);
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .submit-btn:hover { background: var(--navy-dark); }
+
+    /* ===== PROFILE ===== */
+    .profile-container { padding: 16px; }
+
+    .profile-header-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 0 16px;
+      gap: 8px;
+    }
+
+    .profile-avatar-large {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 700;
+      border: 3px solid var(--gold);
+    }
+
+    .profile-name { font-size: 22px; font-weight: 700; }
+    .profile-handle { font-size: 14px; color: var(--gray-text); }
+
+    .stats-grid {
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .stat-lbl { font-size: 10px; color: var(--gray-text); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    .section-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 12px 0 10px; }
+
+    .friends-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .friend-row-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .friend-row-info { flex: 1; }
+    .friend-row-name { font-weight: 600; font-size: 14px; }
+    .friend-row-burgers { font-size: 12px; color: var(--gray-text); margin-top: 2px; }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: white;
+      border-top: 1px solid var(--gray-border);
+      display: flex;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.07);
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0 6px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--gray-text);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      gap: 3px;
+      transition: color 0.15s;
+      font-family: inherit;
+    }
+
+    .nav-btn.active { color: var(--navy); }
+    .nav-icon { font-size: 22px; }
+
+    .nav-btn.add-nav { background: var(--navy); color: var(--gold); }
+    .nav-btn.add-nav:hover { background: var(--navy-dark); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--navy);
+      color: var(--gold);
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.3s;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="logo-row">
+      <img class="logo-img" id="logo-img" src="logo.png" alt="Burger Passport" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex';" />
+      <div class="logo-fallback" id="logo-fallback">
+        <span class="logo-burger">🍔</span>
+        <span class="logo-text">Burger Passport</span>
+      </div>
+    </div>
+    <div class="logo-tagline">A Quest for the Best</div>
+  </header>
+
+  <!-- ===== FEED VIEW ===== -->
+  <div id="feed-view" class="view active">
+    <div class="feed-container" id="feed-container"></div>
+  </div>
+
+  <!-- ===== ADD VIEW ===== -->
+  <div id="add-view" class="view">
+    <div class="add-form-container">
+
+      <!-- Photo -->
+      <div class="form-group">
+        <div class="form-label">📸 Burger Photo</div>
+        <label class="photo-upload-area" id="photo-upload-area">
+          <img id="photo-preview" />
+          <div class="upload-prompt">
+            <span class="upload-icon">📷</span>
+            <span class="upload-text">Tap to upload your burger</span>
+            <span class="upload-sub">JPG or PNG</span>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" />
+        </label>
+      </div>
+
+      <!-- Rating -->
+      <div class="form-group">
+        <div class="form-label">⭐ Your Rating</div>
+        <div class="rating-input-row">
+          <div class="rating-big-num" id="form-rating-display">3.75</div>
+          <div class="rating-right">
+            <div class="form-stars" id="form-stars"></div>
+            <input type="range" id="rating-slider" min="1" max="5" step="0.25" value="3.75" />
+            <div class="range-labels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burger Style -->
+      <div class="form-group">
+        <div class="form-label">🍔 Burger Style</div>
+        <div class="style-selector">
+          <div class="style-option" data-style="Smash" onclick="selectStyle('Smash')">
+            <span class="style-icon">🔨</span>
+            <span class="style-name">Smash</span>
+          </div>
+          <div class="style-option" data-style="Traditional" onclick="selectStyle('Traditional')">
+            <span class="style-icon">🍔</span>
+            <span class="style-name">Traditional</span>
+          </div>
+          <div class="style-option" data-style="Slider" onclick="selectStyle('Slider')">
+            <span class="style-icon">🎯</span>
+            <span class="style-name">Slider</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dining Mode -->
+      <div class="form-group">
+        <div class="form-label">🪑 Dining Mode</div>
+        <div class="dining-toggle">
+          <button class="dining-option selected" data-mode="Dine In" onclick="selectDining('Dine In')">🪑 Dine In</button>
+          <button class="dining-option" data-mode="Take Out" onclick="selectDining('Take Out')">🥡 Take Out</button>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="form-group">
+        <div class="form-label">📍 Location</div>
+        <input type="text" id="location-input" class="text-input" placeholder="Restaurant, bar, food truck..." />
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <div class="form-label">📝 Description</div>
+        <textarea id="description-input" class="text-input" placeholder="Tell us about this burger... taste, texture, that special something..."></textarea>
+      </div>
+
+      <!-- Tag Friends -->
+      <div class="form-group">
+        <div class="form-label">👥 Tag Friends</div>
+        <div class="friends-suggestion" id="friend-tags-list"></div>
+      </div>
+
+      <!-- Submit -->
+      <button class="submit-btn" onclick="submitRating()">🍔 Stamp My Passport</button>
+
+    </div>
+  </div>
+
+  <!-- ===== PROFILE VIEW ===== -->
+  <div id="profile-view" class="view">
+    <div class="profile-container">
+      <div class="profile-header-section">
+        <div class="profile-avatar-large">JP</div>
+        <div class="profile-name">Jake Paylor</div>
+        <div class="profile-handle">@paylor34</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-num">24</div>
+          <div class="stat-lbl">Burgers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4.2</div>
+          <div class="stat-lbl">Avg Rating</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5</div>
+          <div class="stat-lbl">Friends</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">14</div>
+          <div class="stat-lbl">Locations</div>
+        </div>
+      </div>
+
+      <div class="section-title">Friends</div>
+      <div class="friends-list" id="friends-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showView('feed', this)">
+      <span class="nav-icon">📋</span>Feed
+    </button>
+    <button class="nav-btn add-nav" onclick="showView('add', this)">
+      <span class="nav-icon">➕</span>Rate
+    </button>
+    <button class="nav-btn" onclick="showView('profile', this)">
+      <span class="nav-icon">👤</span>Profile
+    </button>
+  </nav>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== DATA =====
+  const friends = [
+    { name: 'Mike Torres',  handle: '@MikeT',   initials: 'MT', color: '#2E7D32', burgers: 18 },
+    { name: 'Sarah Kim',    handle: '@SarahK',  initials: 'SK', color: '#6A1B9A', burgers: 31 },
+    { name: 'Emma Davis',   handle: '@EmmaD',   initials: 'ED', color: '#C62828', burgers: 9  },
+    { name: 'Ryan Cole',    handle: '@RyanC',   initials: 'RC', color: '#1565C0', burgers: 12 },
+    { name: 'Priya Mehta',  handle: '@PriyaM',  initials: 'PM', color: '#BF360C', burgers: 24 },
+  ];
+
+  const feedData = [
+    {
+      id: 1,
+      user: { name: 'You', initials: 'JP', color: '#1B3A5C' },
+      burgerStyle: 'Smash',
+      rating: 4.75,
+      location: 'Shake Shack · Times Square',
+      diningMode: 'Dine In',
+      description: 'Double smash with ShackSauce. That crispy, lacey edge on the patty hit different today — perfectly seasoned with a pillow-soft brioche bun. One of the best in the city.',
+      tags: ['@MikeT', '@SarahK'],
+      time: '2h ago',
+      bg: 'linear-gradient(135deg, #5D4037 0%, #8D6E63 55%, #4E342E 100%)',
+      likes: 14,
+      comments: 3,
+    },
+    {
+      id: 2,
+      user: { name: 'Mike Torres', initials: 'MT', color: '#2E7D32' },
+      burgerStyle: 'Traditional',
+      rating: 3.75,
+      location: 'J.G. Melon · Upper East Side',
+      diningMode: 'Dine In',
+      description: 'Classic thick patty, nothing fancy. Cooked perfectly medium with great char. The cheese pull was legit. Solid weekday sit-down experience — would return.',
+      tags: ['@RyanC'],
+      time: '5h ago',
+      bg: 'linear-gradient(135deg, #33691E 0%, #558B2F 55%, #1B5E20 100%)',
+      likes: 8,
+      comments: 1,
+    },
+    {
+      id: 3,
+      user: { name: 'Sarah Kim', initials: 'SK', color: '#6A1B9A' },
+      burgerStyle: 'Slider',
+      rating: 4.25,
+      location: 'White Castle · Midtown',
+      diningMode: 'Take Out',
+      description: "Don't sleep on the OG sliders!! Had 6 at midnight and zero regrets. Steam-grilled patty is genuinely unique and underrated. Pure nostalgia but these are just GOOD.",
+      tags: ['@EmmaD', '@PriyaM'],
+      time: 'Yesterday',
+      bg: 'linear-gradient(135deg, #4A148C 0%, #7B1FA2 55%, #311B92 100%)',
+      likes: 22,
+      comments: 7,
+    },
+    {
+      id: 4,
+      user: { name: 'Emma Davis', initials: 'ED', color: '#C62828' },
+      burgerStyle: 'Smash',
+      rating: 5.0,
+      location: 'Superiority Burger · East Village',
+      diningMode: 'Dine In',
+      description: "PERFECT SCORE. This veggie smash burger made me question everything. Two thin patties, pickled cucumber, Russian dressing. I'm a meat person and this was the best burger of my life. FIVE STARS.",
+      tags: ['@SarahK', '@MikeT'],
+      time: '2 days ago',
+      bg: 'linear-gradient(135deg, #B71C1C 0%, #E53935 55%, #880E4F 100%)',
+      likes: 31,
+      comments: 12,
+    },
+    {
+      id: 5,
+      user: { name: 'Ryan Cole', initials: 'RC', color: '#1565C0' },
+      burgerStyle: 'Traditional',
+      rating: 3.5,
+      location: 'Five Guys · Penn Station',
+      diningMode: 'Take Out',
+      description: 'Five Guys is consistent — I\'ll give them that. Little Bacon Cheeseburger with jalapeños and all the toppings. Nothing groundbreaking but always delivers. The fries were the real MVP today.',
+      tags: [],
+      time: '3 days ago',
+      bg: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 55%, #01579B 100%)',
+      likes: 5,
+      comments: 2,
+    },
+    {
+      id: 6,
+      user: { name: 'Priya Mehta', initials: 'PM', color: '#BF360C' },
+      burgerStyle: 'Slider',
+      rating: 4.5,
+      location: 'Lure Fishbar · SoHo',
+      diningMode: 'Dine In',
+      description: "Mini wagyu sliders at happy hour — unexpected move but absolutely paid off. Rich, buttery beef, teeny brioche, truffle aioli. Three was not enough. This is the slider glow-up we deserve.",
+      tags: ['@MikeT'],
+      time: '4 days ago',
+      bg: 'linear-gradient(135deg, #BF360C 0%, #E64A19 55%, #7F2700 100%)',
+      likes: 17,
+      comments: 4,
+    },
+  ];
+
+  // ===== STATE =====
+  let selectedStyle = null;
+  let selectedDining = 'Dine In';
+  let selectedFriends = new Set();
+  let uploadedPhoto = null;
+  const liked = new Set();
+
+  // ===== INIT =====
+  function init() {
+    renderFeed();
+    renderFriendChips();
+    renderFriendsList();
+    initRatingSlider();
+
+    // Logo image fallback logic
+    const img = document.getElementById('logo-img');
+    img.onload = () => {
+      img.style.display = 'block';
+      document.getElementById('logo-fallback').style.display = 'none';
+    };
+  }
+
+  // ===== VIEWS =====
+  function showView(viewName, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(viewName + '-view').classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ===== STARS =====
+  function renderStarsHTML(rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      const pct = Math.min(100, Math.max(0, (rating - (i - 1)) * 100));
+      html += `<div class="star-wrap"><span class="star-empty">★</span><span class="star-fill" style="width:${pct}%">★</span></div>`;
+    }
+    return html;
+  }
+
+  function renderStarsEl(rating, container) {
+    container.innerHTML = renderStarsHTML(rating);
+  }
+
+  // ===== FEED =====
+  function renderFeed(extraCards = []) {
+    const container = document.getElementById('feed-container');
+    const allCards = [...extraCards, ...feedData];
+    container.innerHTML = '<div class="feed-section-header">Your Activity &amp; Friends</div>';
+    allCards.forEach(card => container.appendChild(createCard(card)));
+  }
+
+  function createCard(data) {
+    const div = document.createElement('div');
+    div.className = 'burger-card';
+
+    const tagsHTML = data.tags.length
+      ? `<div class="tags-row">${data.tags.map(t => `<span class="pill-friend">👤 ${t}</span>`).join('')}</div>`
+      : '';
+
+    const photoHTML = data.photoSrc
+      ? `<img class="card-photo-img" src="${data.photoSrc}" />`
+      : `<span class="card-photo-emoji">🍔</span>`;
+
+    div.innerHTML = `
+      <div class="card-header">
+        <div class="avatar" style="background:${data.user.color}18;border-color:${data.user.color};color:${data.user.color}">${data.user.initials}</div>
+        <div class="user-info">
+          <div class="username">${data.user.name}</div>
+          <div class="user-meta">rated a burger</div>
+        </div>
+        <div class="card-time">${data.time}</div>
+      </div>
+      <div class="card-photo" style="background:${data.bg || '#5D4037'}">
+        ${photoHTML}
+        <div class="photo-badges">
+          <span class="badge badge-dining">${data.diningMode === 'Dine In' ? '🪑 Dine In' : '🥡 Take Out'}</span>
+          <span class="badge badge-style">${data.burgerStyle}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="rating-row">
+          <div class="rating-number">${data.rating.toFixed(2)}</div>
+          <div class="stars-container">${renderStarsHTML(data.rating)}</div>
+        </div>
+        <div class="location-row">📍 ${data.location}</div>
+        <div class="description">${data.description}</div>
+        ${tagsHTML}
+        <div class="card-actions">
+          <button class="action-btn" id="like-btn-${data.id}" onclick="likeCard(${data.id})">
+            ❤️ <span id="like-count-${data.id}">${data.likes}</span>
+          </button>
+          <button class="action-btn">💬 ${data.comments}</button>
+          <button class="action-btn">🔗 Share</button>
+        </div>
+      </div>
+    `;
+    return div;
+  }
+
+  // ===== RATING SLIDER =====
+  function initRatingSlider() {
+    const slider = document.getElementById('rating-slider');
+    const display = document.getElementById('form-rating-display');
+    const starsEl = document.getElementById('form-stars');
+
+    function update() {
+      const val = parseFloat(slider.value);
+      display.textContent = val.toFixed(2);
+      renderStarsEl(val, starsEl);
+      const pct = ((val - 1) / 4) * 100;
+      slider.style.background = `linear-gradient(to right, var(--gold) 0%, var(--gold) ${pct}%, #ddd ${pct}%)`;
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  }
+
+  // ===== STYLE =====
+  function selectStyle(style) {
+    selectedStyle = style;
+    document.querySelectorAll('.style-option').forEach(el => {
+      el.classList.toggle('selected', el.dataset.style === style);
+    });
+  }
+
+  // ===== DINING =====
+  function selectDining(mode) {
+    selectedDining = mode;
+    document.querySelectorAll('.dining-option').forEach(el => {
+      el.classList.toggle('selected', el.dataset.mode === mode);
+    });
+  }
+
+  // ===== FRIEND CHIPS =====
+  function renderFriendChips() {
+    const container = document.getElementById('friend-tags-list');
+    container.innerHTML = '';
+    friends.forEach(f => {
+      const chip = document.createElement('div');
+      chip.className = 'friend-chip';
+      chip.dataset.handle = f.handle;
+      chip.innerHTML = `
+        <div class="friend-avatar-sm" style="background:${f.color}20;color:${f.color}">${f.initials}</div>
+        ${f.name.split(' ')[0]}
+      `;
+      chip.addEventListener('click', () => {
+        const sel = selectedFriends.has(f.handle);
+        if (sel) { selectedFriends.delete(f.handle); chip.classList.remove('selected'); }
+        else { selectedFriends.add(f.handle); chip.classList.add('selected'); }
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  // ===== FRIENDS LIST (Profile) =====
+  function renderFriendsList() {
+    const container = document.getElementById('friends-list');
+    container.innerHTML = friends.map(f => `
+      <div class="friend-row">
+        <div class="friend-row-avatar" style="background:${f.color}20;color:${f.color}">${f.initials}</div>
+        <div class="friend-row-info">
+          <div class="friend-row-name">${f.name}</div>
+          <div class="friend-row-burgers">${f.handle} · ${f.burgers} burgers rated</div>
+        </div>
+        <span style="font-size:20px">🍔</span>
+      </div>
+    `).join('');
+  }
+
+  // ===== PHOTO UPLOAD =====
+  document.getElementById('photo-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedPhoto = ev.target.result;
+      const preview = document.getElementById('photo-preview');
+      preview.src = uploadedPhoto;
+      preview.style.display = 'block';
+      document.getElementById('photo-upload-area').classList.add('has-photo');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ===== SUBMIT =====
+  function submitRating() {
+    const rating = parseFloat(document.getElementById('rating-slider').value);
+    const location = document.getElementById('location-input').value.trim() || 'Unknown Location';
+    const description = document.getElementById('description-input').value.trim();
+
+    if (!selectedStyle) { showToast('Please select a burger style!'); return; }
+    if (!description) { showToast('Add a description for your burger!'); return; }
+
+    const newCard = {
+      id: Date.now(),
+      user: { name: 'You', initials: 'JP', color: '#1B3A5C' },
+      burgerStyle: selectedStyle,
+      rating,
+      location,
+      diningMode: selectedDining,
+      description,
+      tags: [...selectedFriends],
+      time: 'Just now',
+      bg: 'linear-gradient(135deg, #5D4037 0%, #8D6E63 55%, #4E342E 100%)',
+      photoSrc: uploadedPhoto,
+      likes: 0,
+      comments: 0,
+    };
+
+    feedData.unshift(newCard);
+    renderFeed();
+    resetForm();
+
+    const feedBtn = document.querySelector('.nav-btn:first-child');
+    showView('feed', feedBtn);
+    showToast('🍔 Passport stamped!');
+  }
+
+  function resetForm() {
+    document.getElementById('rating-slider').value = 3.75;
+    document.getElementById('location-input').value = '';
+    document.getElementById('description-input').value = '';
+    document.getElementById('photo-preview').style.display = 'none';
+    document.getElementById('photo-upload-area').classList.remove('has-photo');
+    uploadedPhoto = null;
+    selectedStyle = null;
+    selectedDining = 'Dine In';
+    selectedFriends.clear();
+    document.querySelectorAll('.style-option').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.dining-option').forEach(el => el.classList.remove('selected'));
+    document.querySelector('.dining-option[data-mode="Dine In"]').classList.add('selected');
+    document.querySelectorAll('.friend-chip').forEach(el => el.classList.remove('selected'));
+    initRatingSlider();
+  }
+
+  // ===== LIKE =====
+  function likeCard(id) {
+    const btn = document.getElementById('like-btn-' + id);
+    const countEl = document.getElementById('like-count-' + id);
+    if (!btn || !countEl) return;
+    const count = parseInt(countEl.textContent);
+    if (liked.has(id)) {
+      liked.delete(id);
+      countEl.textContent = count - 1;
+      btn.classList.remove('liked');
+    } else {
+      liked.add(id);
+      countEl.textContent = count + 1;
+      btn.classList.add('liked');
+    }
+  }
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2500);
+  }
+
+  // ===== START =====
+  init();
+</script>
+</body>
+</html>
